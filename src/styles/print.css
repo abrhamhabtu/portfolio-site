@@ -1,0 +1,28 @@
+@layer print {
+  @media print {
+    .sidebar, .topbar, .no-print, .artifact-bar, .toasts, .inspect__form, .tabs {
+      display: none !important;
+    }
+    .app-shell, .app-main, .page {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: none !important;
+      background: #fff !important;
+      color: #000 !important;
+    }
+    .inspect__grid {
+      display: block !important;
+    }
+    .inspect__preview {
+      position: static !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+    .report-pre {
+      max-height: none !important;
+      overflow: visible !important;
+      font-size: 10.5pt !important;
+    }
+  }
+}

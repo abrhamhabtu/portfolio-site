@@ -1,23 +1,34 @@
-# Abrham Habtu portfolio
+# Abrham Habtu — Portfolio v2
 
-A React and Vite portfolio based on the Claude Design export in `Personal Website.zip`. The site uses the export’s CSS and portrait, with Eliott Baylot credited in About.
+Production-ready React 19 + TypeScript + Vite 8 portfolio for Abrham Habtu (Fleet Operations Leader & Software Engineer in Las Vegas, NV), inspired by [Eliott Baylot](https://eliottbaylot.com/).
 
-## Local development
+## Features
+- **Chat-first portfolio workspace**: Collapsible sidebar, time-aware serif greeting, peeking portrait (`Portrait` swap-in ready for a transparent cutout), Recruiter Mode company tailoring, playful FSD v13 / Track mode selector, Voice Briefing modal (Web Speech API + scripted fallback + Web Audio launch chime), and `localStorage`-persisted chat threads with search, star, rename, and delete.
+- **5 Interactive Artifacts** (`/artifacts`):
+  1. **Las Vegas Fleet Dispatch Simulator** — deterministic Mulberry32 fleet sim on a Las Vegas corridor grid with Nearest vs. Balanced dispatch and live telemetry.
+  2. **Tesla VIN Decoder & HW4 Ranker** — ISO 3779 check-digit validation, model/year/plant decoding, heuristic hardware badge, and weighted sample inventory ranker.
+  3. **Pre-Shift Inspection → Shift Report** — interactive vehicle readiness checklist with live readiness status, plain-text export, and print stylesheet.
+  4. **TradePilot Journal Widget** — interactive trade logger with SVG equity curve and live metrics.
+  5. **Resume PDF Viewer** — inline PDF viewer + direct download (`/abrham-habtu-resume.pdf`).
+- **Customize Workbench** (`/customize`): Drag-and-drop + keyboard-accessible **"Sticker Abrham's laptop"** playground that builds a live **"How Abrham fits your team"** role-fit summary and pre-filled email.
+- **Production SEO & Static Prerendering**: Every route prerendered to HTML at build time (`scripts/prerender.mjs`) with per-route `<title>`, meta description, canonical URL, OpenGraph, JSON-LD, `sitemap.xml`, `robots.txt`, and `llms.txt`.
 
-Use Node.js 20.19+ or 22.12+.
+## Local Development
 
 ```sh
 npm ci
 npm run dev
 ```
 
-## Build and deploy
+## Verification
 
 ```sh
+npm run typecheck
+npm test
 npm run build
 npm run preview
 ```
 
-Deploy `dist/` to a static host. When importing the repository into a host, use `npm run build` as the build command and `dist` as the output directory. The hash-based navigation works on static hosting without rewrite rules. Set a canonical URL and an absolute social image URL in `index.html` once the domain is connected.
+## Deploy
 
-Portfolio content is in `src/data.js` and `src/panels.jsx`. The chat uses guided replies from `src/guide.js` and needs no API key or backend. The sidebar contact action opens an email draft.
+Deploy `dist/` to **Vercel** (`vercel.json`), **Netlify** (`netlify.toml`), or **Cloudflare Pages** (`public/_redirects`, `public/_headers`). Set `SITE_URL` at build time if deploying to a different canonical origin (defaults to `https://abrhamhabtu.com`).
