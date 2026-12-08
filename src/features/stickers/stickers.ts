@@ -40,6 +40,9 @@ export const STICKERS: Sticker[] = [
   { id: "rating", label: "4.99★ driver", kind: "badge", shape: "circle", tone: "gold", traits: ["fleet-ops", "autonomy"], evidence: "Professional Uber/Lyft driver with a 4.99+ rating (2020–2024)." },
   { id: "msai", label: "M.S. AI SWE", kind: "badge", shape: "pill", tone: "ink", traits: ["software", "autonomy"], evidence: "M.S. AI Software Engineering at WGU (2025–2027, expected)." },
   { id: "vegas", label: "Las Vegas local", kind: "badge", shape: "tag", tone: "clay", traits: ["fleet-ops", "autonomy"], evidence: `Based in ${PROFILE.location}, with years of street-level knowledge of the city.` },
+  { id: "agentic", label: "Claude Code + Bots", kind: "tool", shape: "badge", tone: "clay", traits: ["software", "autonomy"], evidence: "Built Agent Office (3D multi-agent workspace for Claude Code, Codex & OpenCode) and Agent Skills library on GitHub." },
+  { id: "maplibre", label: "MapLibre 3D", kind: "tool", shape: "hex", tone: "blue", traits: ["software", "autonomy", "data"], evidence: "Built a 3D Las Vegas Strip driving simulator (23,764 buildings) and Vegas Fleet Command dashboard with MapLibre GL." },
+  { id: "cloudflare", label: "Cloudflare Edge", kind: "tool", shape: "pill", tone: "gold", traits: ["software"], evidence: "Built Relay, an open-source self-hosted DM automation platform running on Cloudflare." },
 ];
 
 export function getSticker(id: string): Sticker | undefined {

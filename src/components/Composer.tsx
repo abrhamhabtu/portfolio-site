@@ -17,6 +17,7 @@ interface ComposerProps {
   compact?: boolean;
   placeholder?: string;
   autoFocus?: boolean;
+  onTypingChange?: (typing: boolean) => void;
 }
 
 type PlusPane = "root" | "projects" | "skills" | "stack" | "recruiter";
@@ -72,9 +73,9 @@ function menuKeys(e: React.KeyboardEvent<HTMLElement>, close: () => void) {
   }
 }
 
-export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({ onSend, compact = false, placeholder, autoFocus }, ref) {
+export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({ onSend, compact = false, placeholder, autoFocus, onTypingChange }, ref) {
   const { context, setContext } = useChats();
-  const { setVoiceOpen } = useUi();
+  const { setVoiceOpen, musicPlaying, toggleMusic, stopMusic } = useUi();
   const [text, setText] = useState("");
   const [plusOpen, setPlusOpen] = useState(false);
   const [pane, setPane] = useState<PlusPane>("root");
@@ -98,6 +99,10 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   useEffect(() => {
     if (autoFocus) input.current?.focus({ preventScroll: true });
   }, [autoFocus]);
+
+  useEffect(() => {
+    onTypingChange?.(text.trim().length > 0);
+  }, [text, onTypingChange]);
 
   // Auto-grow the textarea.
   useEffect(() => {
@@ -147,6 +152,33 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
 
   return (
     <form className={cx("composer", compact && "composer--compact")} onSubmit={submit} aria-label="Ask about Abrham">
+      {!compact && (
+        <div className={cx("crooner-stage", musicPlaying && "is-up")} aria-hidden={!musicPlaying}>
+          <div className="crooner-clip">
+            <button
+              type="button"
+              className="crooner-peek"
+              tabIndex={musicPlaying ? 0 : -1}
+              onClick={stopMusic}
+              aria-label="Stop background music"
+              title="Click to stop Voice mode"
+            >
+              <span className="crooner-peek__notes" aria-hidden="true">
+                <span className="crooner-peek__note crooner-peek__note--1">♪</span>
+                <span className="crooner-peek__note crooner-peek__note--2">♫</span>
+              </span>
+              <img
+                className="crooner-peek__img"
+                src="/crooner-peek.png"
+                alt=""
+                width={82}
+                height={118}
+                draggable={false}
+              />
+            </button>
+          </div>
+        </div>
+      )}
       <div className="composer__card">
         {recruiter && company && (
           <div className="composer__chips">
@@ -340,8 +372,19 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                 <ArrowUp size={18} strokeWidth={2.2} aria-hidden="true" />
               </button>
             ) : (
-              <button type="button" className="voicebtn" aria-label="Open voice mode" title="Voice mode" onClick={() => setVoiceOpen(true)}>
-                <AudioLines size={17} aria-hidden="true" />
+              <button
+                type="button"
+                className={cx("voicebtn", musicPlaying && "is-playing")}
+                aria-label={musicPlaying ? "Stop voice mode music" : "Open voice mode"}
+                aria-pressed={musicPlaying}
+                title={musicPlaying ? "Stop voice mode" : "Voice mode"}
+                onClick={toggleMusic}
+              >
+                {musicPlaying ? (
+                  <span className="voicebtn__eq" aria-hidden="true"><i /><i /><i /></span>
+                ) : (
+                  <AudioLines size={17} aria-hidden="true" />
+                )}
               </button>
             )}
           </div>

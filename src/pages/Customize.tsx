@@ -1,5 +1,6 @@
-import { Check, Copy, Mail, RotateCcw, Sparkles, Trash2 } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Check, Copy, Link2, Mail, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { copyText } from "../components/ContactDialog";
 import { Starburst } from "../components/Starburst";
 import { useUi } from "../components/UiProvider";
@@ -11,7 +12,7 @@ import { cx } from "../lib/cx";
 const DEFAULT_PLACED: PlacedSticker[] = [
   { id: "dispatch", x: 24, y: 26, rot: -5 },
   { id: "giga", x: 74, y: 24, rot: 4 },
-  { id: "typescript", x: 30, y: 74, rot: 3 },
+  { id: "agentic", x: 30, y: 74, rot: 3 },
   { id: "cdl", x: 74, y: 72, rot: -4 },
 ];
 
@@ -27,13 +28,13 @@ const PRESETS: Array<{ label: string; items: PlacedSticker[] }> = [
     ],
   },
   {
-    label: "Fleet Software",
+    label: "Agentic Fleet SWE",
     items: [
-      { id: "python", x: 22, y: 24, rot: -3 },
+      { id: "agentic", x: 22, y: 24, rot: -3 },
       { id: "typescript", x: 74, y: 24, rot: 4 },
-      { id: "msai", x: 24, y: 74, rot: 2 },
+      { id: "maplibre", x: 24, y: 74, rot: 2 },
       { id: "dispatch", x: 74, y: 74, rot: -5 },
-      { id: "aws", x: 50, y: 20, rot: -2 },
+      { id: "msai", x: 50, y: 20, rot: -2 },
     ],
   },
   {
@@ -59,7 +60,7 @@ const KINDS: Array<{ id: "all" | StickerKind; label: string }> = [
 function deterministicRot(id: string): number {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return (Math.abs(h) % 13) - 6; // -6..+6 deg
+  return (Math.abs(h) % 13) - 6;
 }
 
 interface DragState {
@@ -74,14 +75,66 @@ interface DragState {
 
 export default function Customize() {
   const { toast } = useUi();
+  const [searchParams] = useSearchParams();
   const [placed, setPlaced] = useStoredState<PlacedSticker[]>("laptop-stickers", DEFAULT_PLACED, isPlacedList);
   const [company, setCompany] = useStoredState<string>("laptop-company", "");
   const [kind, setKind] = useState<"all" | StickerKind>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const lidRef = useRef<HTMLDivElement>(null);
   const justDraggedRef = useRef(false);
+  const hydratedQueryRef = useRef(false);
+
+  // Support shareable custom recruiter links:
+  //   /customize?team=Tesla+Robotaxi&stickers=dispatch@22,26;giga@74,22
+  //   or empty lid: /customize?team=Tesla&stickers=none
+  //   or legacy id-only: /customize?stickers=dispatch,giga
+  useEffect(() => {
+    if (hydratedQueryRef.current) return;
+    hydratedQueryRef.current = true;
+    const teamParam = searchParams.get("team");
+    const stickersParam = searchParams.get("stickers");
+    if (teamParam) setCompany(teamParam.slice(0, 60));
+    if (stickersParam !== null) {
+      if (stickersParam.trim() === "" || stickersParam.trim().toLowerCase() === "none") {
+        setPlaced([]);
+        return;
+      }
+      const tokens = stickersParam.split(/[;,]/).map((s) => s.trim()).filter(Boolean);
+      const seen = new Set<string>();
+      const parsed: PlacedSticker[] = [];
+      tokens.forEach((tok) => {
+        const [rawId, coords] = tok.split("@");
+        const id = (rawId ?? "").trim();
+        if (!id || seen.has(id) || !getSticker(id)) return;
+        seen.add(id);
+        let x: number | null = null;
+        let y: number | null = null;
+        if (coords) {
+          const [cxStr, cyStr] = coords.split(":");
+          const nx = Number(cxStr);
+          const ny = Number(cyStr);
+          if (Number.isFinite(nx) && Number.isFinite(ny)) {
+            const c = clampToLid(snap(nx), snap(ny));
+            x = c.x;
+            y = c.y;
+          }
+        }
+        if (x === null || y === null) {
+          const idx = parsed.length;
+          const col = idx % 4;
+          const row = Math.floor(idx / 4);
+          const c = clampToLid(18 + col * 21, 22 + (row % 3) * 26);
+          x = c.x;
+          y = c.y;
+        }
+        parsed.push({ id, x, y, rot: deterministicRot(id) });
+      });
+      if (parsed.length > 0) setPlaced(parsed);
+    }
+  }, [searchParams, setCompany, setPlaced]);
 
   const placedIds = useMemo(() => new Set(placed.map((p) => p.id)), [placed]);
   const fit = useMemo(() => generateRoleFit(placed, company), [placed, company]);
@@ -178,7 +231,7 @@ export default function Customize() {
           <p className="eyebrow">Customize</p>
           <h1 className="display display--sm">Sticker Abrham’s laptop</h1>
           <p className="lede">
-            Drag the capabilities your team cares about onto the back of the laptop — or click/keyboard-select any sticker. Every sticker maps to real evidence on Abrham’s resume and updates the role-fit card live.
+            Drag the capabilities your team cares about onto the back of the laptop — or click/keyboard-select any sticker. Every sticker maps to real evidence on Abrham’s resume and generates a shareable recruiter link.
           </p>
         </div>
         <div className="btnrow">
@@ -378,8 +431,30 @@ export default function Customize() {
 
           <div className="rolefit__actions">
             <a className="btn btn--primary" href={fit.mailtoHref}>
-              <Mail size={15} aria-hidden="true" /> Email Abrham with this fit card
+              <Mail size={15} aria-hidden="true" /> Email Abrham
             </a>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={async () => {
+                const params = new URLSearchParams();
+                if (company.trim()) params.set("team", company.trim());
+                params.set(
+                  "stickers",
+                  placed.length > 0
+                    ? placed.map((p) => `${p.id}@${Math.round(p.x)}:${Math.round(p.y)}`).join(";")
+                    : "none",
+                );
+                const url = `${window.location.origin}/customize?${params.toString()}`;
+                const ok = await copyText(url);
+                setCopiedLink(ok);
+                toast(ok ? "Shareable recruiter link copied" : "Couldn’t copy link");
+                window.setTimeout(() => setCopiedLink(false), 1800);
+              }}
+            >
+              {copiedLink ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
+              {copiedLink ? "Link copied" : "Copy recruiter link"}
+            </button>
             <button
               type="button"
               className="btn btn--ghost"

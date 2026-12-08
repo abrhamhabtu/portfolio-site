@@ -287,6 +287,8 @@
     z-index: 2;
   }
   .composer__card {
+    position: relative;
+    z-index: 2;
     background: var(--surface);
     border: 1px solid var(--border-2);
     border-radius: var(--radius-xl);
@@ -432,6 +434,124 @@
   }
   .voicebtn:hover {
     background: var(--surface-hover);
+  }
+  .voicebtn.is-playing {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .voicebtn__eq, .music-pill__eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+  }
+  .voicebtn__eq i, .music-pill__eq i {
+    display: block;
+    width: 2.5px;
+    height: 5px;
+    border-radius: 99px;
+    background: currentColor;
+    animation: eqBounce 0.72s ease-in-out infinite;
+  }
+  .voicebtn__eq i:nth-child(2), .music-pill__eq i:nth-child(2) { animation-delay: 0.16s; }
+  .voicebtn__eq i:nth-child(3), .music-pill__eq i:nth-child(3) { animation-delay: 0.32s; }
+  .music-pill__eq i:nth-child(4) { animation-delay: 0.48s; }
+  @keyframes eqBounce {
+    0%, 100% { height: 4px; }
+    50% { height: 14px; }
+  }
+
+  /* Agentic morphing hero mark */
+  .agentic-mark-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .agentic-mark {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  @media (hover: hover) {
+    .agentic-mark:hover {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 7px color-mix(in oklab, currentColor 35%, transparent));
+    }
+  }
+  .agentic-mark:active {
+    transform: scale(0.97);
+  }
+  .agentic-mark__glyph {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: scale(0.86);
+    filter: blur(2px);
+    transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+  }
+  .agentic-mark__glyph.is-active {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .agentic-mark:hover,
+    .agentic-mark:active,
+    .agentic-mark__glyph {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* Floating background music pill */
+  .music-pill {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px 9px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid color-mix(in oklab, var(--accent) 42%, var(--border-2));
+    box-shadow: var(--shadow-md);
+    font-size: 13px;
+  }
+  .music-pill__eq {
+    color: var(--accent);
+  }
+  .music-pill__stop {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .music-pill__stop:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* Compact artifact button card inside chat */
+  .acard--btn {
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+  }
+  .acard__split-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 560;
+    color: var(--accent);
+    margin-top: 2px;
   }
 
   /* ---- Popovers & Menus ---- */

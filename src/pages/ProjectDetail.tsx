@@ -7,6 +7,67 @@ import { getArtifact } from "../data/artifacts";
 import { getProject, type Project } from "../data/projects";
 
 function ProjectMock({ project }: { project: Project }) {
+  if (project.preview === "office") {
+    return (
+      <div className="pmock pmock--office" aria-hidden="true">
+        <div className="pmock__chrome">
+          <span className="pmock__dot" />
+          <span className="pmock__dot" />
+          <span className="pmock__dot" />
+          <span className="pmock__url">agent-office · Floor 02 · 3 active desks</span>
+        </div>
+        <div className="pmock__body">
+          <div className="pmock__row pmock__row--hi">
+            <span className="pmock__mono">Desk 01 · Claude Code</span>
+            <span className="pmock__pill pmock__pill--clay">Live Terminal</span>
+            <span className="pmock__score">PR #41</span>
+          </div>
+          <div className="pmock__row">
+            <span className="pmock__mono">Desk 02 · Codex / Sol</span>
+            <span className="pmock__pill">Read-only Review</span>
+            <span className="pmock__score">PR #42</span>
+          </div>
+          <div className="pmock__row">
+            <span className="pmock__mono">Kitchen · Coffee Buzz</span>
+            <span className="pmock__pill">2× Walk Speed</span>
+            <span className="pmock__score">☕ Ready</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (project.preview === "flow") {
+    return (
+      <div className="pmock pmock--flow" aria-hidden="true">
+        <div className="pmock__lanes">
+          <span>1. Instagram Comment: &ldquo;FLEET&rdquo;</span>
+          <span>→</span>
+          <span>2. Cloudflare Edge Worker</span>
+          <span>→</span>
+          <span>3. Follower Check</span>
+          <span>→</span>
+          <span>4. Instant DM + D1 Inbox</span>
+        </div>
+      </div>
+    );
+  }
+  if (project.preview === "map3d") {
+    return (
+      <div className="pmock pmock--dispatch" aria-hidden="true">
+        <div className="pmock__kpis">
+          <div><span>3D Footprints</span><strong>23,764</strong></div>
+          <div><span>Test Rides</span><strong>69 automated</strong></div>
+          <div><span>Rail Clearance</span><strong>≥ 5.6 m</strong></div>
+        </div>
+        <div className="pmock__lanes">
+          <span>MapLibre Mercator Projection</span>
+          <span>Google Raster + Satellite</span>
+          <span>OSM Lane Graph &amp; Bridges</span>
+          <span>Road Elevation Solver</span>
+        </div>
+      </div>
+    );
+  }
   if (project.preview === "extension") {
     return (
       <div className="pmock pmock--extension" aria-hidden="true">
@@ -48,7 +109,7 @@ function ProjectMock({ project }: { project: Project }) {
           <path d="M8 68 L52 54 L94 60 L142 36 L190 42 L236 22 L272 14 L272 78 L8 78 Z" className="pmock__area" />
           <path d="M8 68 L52 54 L94 60 L142 36 L190 42 L236 22 L272 14" className="pmock__line" />
         </svg>
-        <div className="pmock__caption">Illustrative layout preview · React + TypeScript + Tailwind</div>
+        <div className="pmock__caption">Illustrative layout preview · Next.js + TypeScript + Tailwind</div>
       </div>
     );
   }

@@ -22,24 +22,65 @@ export const ARTIFACTS: ArtifactMeta[] = [
     slug: "vegas-fleet-dispatch",
     title: "Las Vegas Fleet Dispatch Simulator",
     category: "Web",
-    kindLabel: "Simulation",
+    kindLabel: "Simulation · A/B Race",
     demoLabel: "Interactive simulation · illustrative data",
-    blurb: "A seeded fleet sim on a stylized Vegas corridor grid. Flip between Nearest and Balanced dispatch and watch wait times and utilization move.",
+    blurb: "Deterministic Vegas corridor sim with real ops scenarios (F1 Strip Closure, 115°F Drain, Convention Surge) and side-by-side Nearest vs. Balanced A/B race.",
     description:
-      "Ride requests spawn around Las Vegas hotspots — the Strip, Downtown, the Convention Center and the airport. Pick a dispatch strategy and watch the fleet respond. The simulation is deterministic: the same seed always plays out the same way.",
+      "Ride requests spawn around Las Vegas hotspots — the Strip, Downtown, the Convention Center and the airport. Trigger real Vegas stress scenarios or run a side-by-side A/B race comparing Nearest vs. Balanced dispatch on the exact same seed.",
     groundedIn: [
       "Real-time dispatch across Las Vegas at Discreet Transportation (2023–present).",
       "GPS monitoring and live route-conflict resolution for a 10+ vehicle fleet at Lion Transportation.",
-      "Thousands of rideshare trips that built intuition for Las Vegas traffic patterns.",
+      "Vegas Fleet Command & Las Vegas Strip 3D Autonomy Sim open-source repos on GitHub.",
     ],
     howItWorks: [
-      "Pure TypeScript simulation core with a seeded Mulberry32 RNG — no Math.random, so every run is reproducible.",
-      "Nearest assigns the closest idle vehicle; Balanced Utilization trades a little distance for spreading trips evenly across the fleet.",
+      "Pure TypeScript simulation core with a seeded Mulberry32 RNG — identical seeds replay identically for fair A/B races.",
+      "Real Las Vegas stress scenarios dynamically alter corridor routing (F1 Strip Closure detour), demand multipliers, and desert battery drain.",
       "Vehicles drain battery while moving and return to the depot to charge — the kind of constraint an autonomous fleet lives with.",
     ],
-    project: "fleet-ops",
+    project: "vegas-fleet-command",
     askPrompt: "Why is fleet-operations experience valuable for autonomous vehicles?",
     accent: "clay",
+  },
+  {
+    slug: "agent-office-floor",
+    title: "Agent Office — Multi-Agent Floor",
+    category: "Web",
+    kindLabel: "Agentic Sandbox",
+    demoLabel: "Interactive riff on github.com/abrhamhabtu/agent-office",
+    blurb: "Hire Claude Code, Antigravity, Codex, and GrokBot workers at open desks, assign GitHub issues from the cork board, and hit the coffee machine for a 2× buzz.",
+    description:
+      "A miniature interactive command floor inspired by Abrham’s open-source Agent Office repo. Seat different AI coding agents at open desks, dispatch real engineering tasks from the cork board, watch simulated terminal output stream live, and brew office coffee to double throughput.",
+    groundedIn: [
+      "Agent Office — Abrham’s open-source 3D virtual office for Claude Code, OpenCode, and Codex workers.",
+      "Agent Skills — Abrham’s syncable markdown skill library across Claude Code, Cursor, Hermes, and OpenCode.",
+    ],
+    howItWorks: [
+      "Pure state machine modeling desks, assigned agent personas, corkboard backlog, live terminal logs, and coffee buzz decay.",
+      "Every worker processes queued issues at its desk and reports PR completions back to the floor feed.",
+    ],
+    project: "agent-office",
+    askPrompt: "Tell me about Agent Office and how Abrham uses AI coding agents.",
+    accent: "clay",
+  },
+  {
+    slug: "relay-flow-builder",
+    title: "Relay — DM Automation Flow Tester",
+    category: "Tools",
+    kindLabel: "Flow Simulator",
+    demoLabel: "Interactive riff on github.com/abrhamhabtu/relay-manychat-clone",
+    blurb: "Test comment-to-DM and story-reply triggers, toggle automation branches, and watch messages route live through a visual node flow into a DM inbox.",
+    description:
+      "Inspired by Relay, Abrham’s open-source self-hosted ManyChat alternative on Cloudflare. Pick an incoming trigger, customize the keyword & follow-up branch, fire a test event, and watch each node light up into the live inbox preview.",
+    groundedIn: [
+      "Relay (relay-manychat-clone) — TypeScript + Cloudflare Workers self-hosted Instagram DM automation.",
+    ],
+    howItWorks: [
+      "Deterministic flow evaluator checks trigger type, keyword match, tag condition, and reply template.",
+      "Runs 100% in your browser — no webhooks or Instagram accounts required.",
+    ],
+    project: "relay-dm",
+    askPrompt: "What has Abrham built?",
+    accent: "blue",
   },
   {
     slug: "tesla-vin-decoder",
@@ -93,9 +134,9 @@ export const ARTIFACTS: ArtifactMeta[] = [
     demoLabel: "Interactive demo · sample trades are illustrative",
     blurb: "Log trades, watch the equity curve redraw, and read win rate, expectancy and drawdown at a glance.",
     description:
-      "A compact riff on TradePilot, the AI-powered trading journal Abrham built at the world’s largest AI hackathon. Add or remove trades and the metrics recompute instantly; your journal is saved in this browser only.",
+      "A compact riff on TradePilot, the open-source AI trading journal Abrham built for futures and prop-firm traders. Add or remove trades and the metrics recompute instantly; your journal is saved in this browser only.",
     groundedIn: [
-      "TradePilot — React, TypeScript and Tailwind trading journal with dashboards and analytics (2025).",
+      "TradePilot — open-source Next.js, TypeScript and Tailwind trading journal on GitHub.",
     ],
     howItWorks: [
       "Pure metrics module: P&L per trade, win rate, average win/loss, expectancy, profit factor and max drawdown.",

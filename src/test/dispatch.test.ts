@@ -70,4 +70,34 @@ describe("dispatch simulation", () => {
     expect(manhattan(from, path[0]!) + manhattan(path[0]!, path[1]!)).toBe(manhattan(from, to));
     expect(routeBetween(from, from, true)).toEqual([]);
   });
+
+  it("detours around the Strip during F1 Strip closure for every leg", () => {
+    const direct = routeBetween({ x: 2, y: 1 }, { x: 2, y: 4 }, true, true);
+    expect(direct.some((p) => p.x === 3)).toBe(true);
+    expect(direct[direct.length - 1]).toEqual({ x: 2, y: 4 });
+
+    // x-first Chinatown (0,2) -> Strip South (2,4) must NOT drive down closed Strip (2,2)->(2,4)
+    const chinatownToSouth = routeBetween({ x: 0, y: 2 }, { x: 2, y: 4 }, true, true);
+    for (let i = 0; i < chinatownToSouth.length; i++) {
+      const prev = i === 0 ? { x: 0, y: 2 } : chinatownToSouth[i - 1]!;
+      const cur = chinatownToSouth[i]!;
+      const onClosedStrip = prev.x === 2 && cur.x === 2 && Math.min(prev.y, cur.y) < 4 && Math.max(prev.y, cur.y) > 1;
+      expect(onClosedStrip).toBe(false);
+    }
+    expect(chinatownToSouth[chinatownToSouth.length - 1]).toEqual({ x: 2, y: 4 });
+  });
+
+  it("desert-heat scenario drains battery faster and never drives at 0% battery", () => {
+    let s = createSim({ seed: 702, scenario: "desert-heat" });
+    for (let i = 0; i < 140; i++) {
+      s = step(s);
+      for (const v of s.vehicles) {
+        if (v.battery === 0) expect(v.status).toBe("charging");
+      }
+    }
+    const normal = run(createSim({ seed: 702, scenario: "normal" }), 40);
+    const hot = run(createSim({ seed: 702, scenario: "desert-heat" }), 40);
+    const avgBatt = (st: typeof normal) => st.vehicles.reduce((a, v) => a + v.battery, 0) / st.vehicles.length;
+    expect(avgBatt(hot)).toBeLessThan(avgBatt(normal));
+  });
 });

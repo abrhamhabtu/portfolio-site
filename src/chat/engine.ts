@@ -7,8 +7,9 @@
  * experience onto each company's general focus area; it makes no claims about
  * the companies themselves beyond that focus label.
  */
+import { ARTIFACTS } from "../data/artifacts";
 import { EDUCATION, EXPERIENCE, PROFILE, SKILLS, type Experience } from "../data/profile";
-import { PROJECTS, type Project } from "../data/projects";
+import { getProject, PROJECTS, type Project } from "../data/projects";
 import {
   DEFAULT_CONTEXT,
   type Block,
@@ -121,7 +122,24 @@ function projectFacts(p: Project): Block[] {
   ];
   const links = [{ label: `Open ${p.name}`, href: `/projects/${p.slug}` }];
   if (p.repo) links.push({ label: "Source on GitHub", href: p.repo });
-  for (const a of p.artifacts) links.push({ label: a === "tesla-vin-decoder" ? "Try the VIN decoder" : a === "tradepilot-journal" ? "Try the journal widget" : a === "vegas-fleet-dispatch" ? "Run the dispatch sim" : "Try the inspection report", href: `/artifacts/${a}` });
+  for (const a of p.artifacts) {
+    links.push({
+      label:
+        a === "tesla-vin-decoder"
+          ? "Try the VIN decoder"
+          : a === "tradepilot-journal"
+            ? "Try the journal widget"
+            : a === "vegas-fleet-dispatch"
+              ? "Run the dispatch sim"
+              : a === "agent-office-floor"
+                ? "Open Agent Office floor"
+                : a === "relay-flow-builder"
+                  ? "Test Relay DM flow"
+                  : "Try the inspection report",
+      href: `/artifacts/${a}`,
+    });
+  }
+  if (p.artifacts.length > 0) blocks.push({ type: "artifacts", slugs: p.artifacts });
   blocks.push({ type: "links", links });
   return blocks;
 }
@@ -147,10 +165,14 @@ export function classify(input: string): { intent: Intent; project?: Project; ex
 
   if (has(t, /check ?digit|checksum|iso ?3779|validate (a |the )?vin|how does (the )?vin/)) return { intent: "vin-check" };
 
-  // Specific projects.
-  if (has(t, /\b(vin|vins|hw4|hw3|inventory analyzer|chrome extension|manifest v3)\b/)) return { intent: "project", project: PROJECTS[0] };
-  if (has(t, /trade ?pilot|trading journal|hackathon/)) return { intent: "project", project: PROJECTS[1] };
-  if (has(t, /vacay ?mate|android/)) return { intent: "project", project: PROJECTS[2] };
+  // Specific projects (by slug so ordering never breaks routing).
+  if (has(t, /agent ?office|claude code|agentic|coding agents?|multi.?agent|\bbots?\b/)) return { intent: "project", project: getProject("agent-office") };
+  if (has(t, /\brelay\b|manychat|instagram dm|comment.?to.?dm|flow builder/)) return { intent: "project", project: getProject("relay-dm") };
+  if (has(t, /3d (strip|vegas|sim)|vegas.?google.?maps|23,?764|rail clearance/)) return { intent: "project", project: getProject("vegas-3d-sim") };
+  if (has(t, /vegas fleet command|party.?bus.?ops|verizon reveal/)) return { intent: "project", project: getProject("vegas-fleet-command") };
+  if (has(t, /\b(vin|vins|hw4|hw3|inventory analyzer|chrome extension|manifest v3)\b/)) return { intent: "project", project: getProject("tesla-inventory-analyzer") };
+  if (has(t, /trade ?pilot|trading journal|hackathon/)) return { intent: "project", project: getProject("tradepilot") };
+  if (has(t, /vacay ?mate|android/)) return { intent: "project", project: getProject("vacaymate") };
 
   // Specific experience.
   if (has(t, /gigafactory|production (line|associate)|\breno\b|(time|work(ed)?|job) at tesla|tesla (factory|production)/)) return { intent: "experience", experience: EXPERIENCE[2] };
@@ -418,8 +440,8 @@ function build(input: string, ctx: ChatContext): Reply {
       return reply(
         "artifacts",
         [
-          { type: "p", text: "Five working artifacts live on this site. They’re interactive demos with illustrative data, each grounded in something Abrham actually does or built:" },
-          { type: "artifacts", slugs: ["vegas-fleet-dispatch", "tesla-vin-decoder", "pre-shift-inspection", "tradepilot-journal", "resume"] },
+          { type: "p", text: `${ARTIFACTS.length} working artifacts live on this site — click any card to open it right beside this chat:` },
+          { type: "artifacts", slugs: ARTIFACTS.map((a) => a.slug) },
         ],
         [SUGGEST.autonomy, SUGGEST.code],
         [SRC.experience, SRC.projects],

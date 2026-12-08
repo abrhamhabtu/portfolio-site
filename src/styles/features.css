@@ -727,4 +727,409 @@
     padding: 24px;
     text-align: center;
   }
+
+  /* ---- Vegas Scenarios & A/B Race ---- */
+  .sim__scenarios {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
+  }
+  .sim__sc-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .sim__sc-note {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .sim__closure {
+    stroke: var(--tesla);
+    stroke-width: 5;
+    stroke-dasharray: 6 5;
+    opacity: 0.85;
+  }
+  .sim__closure-label {
+    fill: var(--tesla);
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  .race__delta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--border));
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .race__grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  }
+  .race__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  /* ---- Agent Office Mini Command Floor ---- */
+  .office { display: flex; flex-direction: column; gap: 14px; }
+  .office__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .office__floor-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .office__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .office__grid { grid-template-columns: 1fr; }
+  }
+  .office__floor {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .office__desks {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .desk {
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.14s, box-shadow 0.14s;
+  }
+  .desk.is-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .desk.is-empty { border-style: dashed; }
+  .desk__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .desk__label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .desk__badge {
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 650;
+    color: #fff;
+  }
+  .desk__badge--empty { background: var(--surface-2); color: var(--ink-3); }
+  .desk__monitor {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    background: var(--bg-side);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-2);
+    min-height: 54px;
+  }
+  .desk__monitor svg { flex: none; margin-top: 2px; color: var(--accent); }
+  .desk__prog {
+    height: 5px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .desk__prog span {
+    display: block;
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+  .office__hire {
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .office__hire-label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .office__side { display: flex; flex-direction: column; gap: 14px; }
+  .cork-list, .feed-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .cork-item__btn {
+    width: 100%;
+    text-align: left;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: var(--bg-side);
+    border: 1px solid var(--border);
+    transition: border-color 0.14s;
+  }
+  .cork-item__btn:not(:disabled):hover { border-color: var(--accent); }
+  .cork-item__btn:disabled { opacity: 0.72; cursor: default; }
+  .cork-item--merged .cork-item__status { color: var(--green); }
+  .cork-item--in-progress .cork-item__status { color: var(--accent); }
+  .cork-item__head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-bottom: 3px;
+  }
+  .cork-item__repo { font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; }
+  .cork-item__status { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
+  .cork-item__title { font-size: 12.5px; font-weight: 540; color: var(--ink); }
+  .feed-list li {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .feed-list li:last-child { border-bottom: 0; }
+
+  /* ---- Relay DM Automation Flow Tester ---- */
+  .relay { display: flex; flex-direction: column; gap: 14px; }
+  .relay__bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .relay__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(260px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .relay__grid { grid-template-columns: 1fr; }
+  }
+  .relay__nodes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .flow-node {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .flow-node.is-lit {
+    border-color: color-mix(in oklab, var(--blue) 45%, var(--border));
+    box-shadow: var(--shadow-xs);
+  }
+  .flow-node__kind {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: 0.06em;
+  }
+  .flow-arrow { color: var(--ink-3); }
+  .relay__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .relay__check input { accent-color: var(--accent); }
+  .relay__action-copy { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .relay__sim { display: flex; flex-direction: column; gap: 14px; }
+  .relay__input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .relay__input-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border-2);
+    background: var(--bg);
+    font-size: 13.5px;
+  }
+  .dm-thread { display: flex; flex-direction: column; gap: 9px; }
+  .dm-msg {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+  }
+  .dm-msg p { margin: 3px 0 0; }
+  .dm-msg__who {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.75;
+  }
+  .dm-msg--in { background: var(--bg-side); border: 1px solid var(--border); align-self: flex-start; max-width: 88%; }
+  .dm-msg--out { background: color-mix(in oklab, var(--blue) 14%, var(--surface)); border: 1px solid color-mix(in oklab, var(--blue) 30%, var(--border)); align-self: flex-end; max-width: 90%; }
+  .dm-skip { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+  .trace-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--ink-2);
+  }
+  .trace-list li { display: flex; align-items: flex-start; gap: 6px; }
+  .trace-list svg { flex: none; margin-top: 2px; color: var(--green); }
+
+  /* ---- Voice-Mode Crooner popping cleanly out of the top-right of the Composer (mirroring Abrham on top-left) ---- */
+  .crooner-stage {
+    position: absolute;
+    right: 26px;
+    bottom: calc(100% - 14px);
+    z-index: 1;
+    width: 96px;
+    height: 108px;
+    pointer-events: none;
+  }
+  .crooner-stage.is-up {
+    pointer-events: auto;
+  }
+  .crooner-clip {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .crooner-peek {
+    position: relative;
+    display: block;
+    width: 80px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transform-origin: bottom center;
+    opacity: 0;
+    transform: translate3d(0, 108%, 0) scale(0.86);
+    transition:
+      transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.24s ease;
+  }
+  .crooner-stage.is-up .crooner-peek {
+    opacity: 1;
+    transform: translate3d(0, 14%, 0) scale(1);
+  }
+  .crooner-peek__img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transform-origin: bottom center;
+    filter: drop-shadow(0 6px 14px rgba(15, 13, 10, 0.18));
+  }
+  .crooner-stage.is-up .crooner-peek__img {
+    animation: croonerBob 0.531s ease-in-out infinite alternate;
+  }
+  @keyframes croonerBob {
+    from { transform: translateY(0px) rotate(-2.5deg); }
+    to { transform: translateY(-4px) rotate(2.5deg); }
+  }
+  .crooner-peek__notes {
+    position: absolute;
+    left: -10px;
+    top: 8px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease 0.15s;
+  }
+  .crooner-stage.is-up .crooner-peek__notes {
+    opacity: 1;
+  }
+  .crooner-peek__note {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    opacity: 0;
+  }
+  .crooner-stage.is-up .crooner-peek__note {
+    animation: noteFloat 1.8s ease-out infinite;
+  }
+  .crooner-peek__note--1 { left: 0; top: 0; animation-delay: 0s; }
+  .crooner-peek__note--2 { left: -12px; top: -10px; font-size: 16px; animation-delay: 0.65s; }
+  @keyframes noteFloat {
+    0% { opacity: 0; transform: translate(0, 6px) scale(0.7); }
+    35% { opacity: 0.92; }
+    100% { opacity: 0; transform: translate(-10px, -22px) scale(1.1) rotate(-10deg); }
+  }
+  @media (max-width: 520px) {
+    .crooner-stage {
+      right: 14px;
+      width: 78px;
+      height: 88px;
+    }
+    .crooner-peek {
+      width: 66px;
+    }
+  }
 }

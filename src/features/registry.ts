@@ -13,6 +13,14 @@ export const ARTIFACT_COMPONENTS: Record<string, ArtifactEntry> = {
     file: "src/features/dispatch/DispatchSimulator.tsx",
     source: { name: "sim.ts", load: () => import("./dispatch/sim.ts?raw").then((m) => m.default) },
   },
+  "agent-office-floor": {
+    component: lazyPage(() => import("./agent-office/AgentOfficeFloor")),
+    file: "src/features/agent-office/AgentOfficeFloor.tsx",
+  },
+  "relay-flow-builder": {
+    component: lazyPage(() => import("./relay/RelayFlowBuilder")),
+    file: "src/features/relay/RelayFlowBuilder.tsx",
+  },
   "tesla-vin-decoder": {
     component: lazyPage(() => import("./vin/VinDecoder")),
     file: "src/features/vin/VinDecoder.tsx",

@@ -10,6 +10,58 @@
 import { nextRandom } from "../../lib/rng";
 
 export type Strategy = "nearest" | "balanced";
+export type ScenarioId = "normal" | "f1-closure" | "convention-surge" | "desert-heat" | "airport-wave";
+
+export interface ScenarioSpec {
+  id: ScenarioId;
+  label: string;
+  summary: string;
+  demandMult: number;
+  batteryMult: number;
+  hotspotBoost?: { name: string; mult: number };
+  stripClosed?: boolean;
+}
+
+export const SCENARIOS: Record<ScenarioId, ScenarioSpec> = {
+  normal: {
+    id: "normal",
+    label: "Normal Vegas night",
+    summary: "Baseline Las Vegas corridor demand and standard EV drain.",
+    demandMult: 1,
+    batteryMult: 1,
+  },
+  "f1-closure": {
+    id: "f1-closure",
+    label: "F1 Strip closure",
+    summary: "Las Vegas Blvd closed between Sahara & Tropicana — fleet detours via Koval.",
+    demandMult: 1.25,
+    batteryMult: 1.15,
+    stripClosed: true,
+  },
+  "convention-surge": {
+    id: "convention-surge",
+    label: "Convention surge",
+    summary: "CES / Convention Center outflow spikes demand 4× at the hall.",
+    demandMult: 1.5,
+    batteryMult: 1.1,
+    hotspotBoost: { name: "Convention Center", mult: 4 },
+  },
+  "desert-heat": {
+    id: "desert-heat",
+    label: "115°F battery drain",
+    summary: "Vegas summer HVAC load doubles battery burn — charging cadence becomes critical.",
+    demandMult: 1.1,
+    batteryMult: 2.1,
+  },
+  "airport-wave": {
+    id: "airport-wave",
+    label: "Airport wave (LAS)",
+    summary: "Evening arrival wave floods Harry Reid Intl with Strip-bound pickups.",
+    demandMult: 1.4,
+    batteryMult: 1.05,
+    hotspotBoost: { name: "Harry Reid Intl (LAS)", mult: 4 },
+  },
+};
 
 export interface Point {
   x: number;
@@ -55,6 +107,7 @@ export interface SimConfig {
   /** Expected new requests per tick (0–1.5). */
   demand: number;
   strategy: Strategy;
+  scenario?: ScenarioId;
 }
 
 export interface SimStats {
@@ -111,7 +164,7 @@ export const LOW_BATTERY = 22;
 export const CHARGE_RATE = 3;
 export const CHARGED = 92;
 export const MAX_WAIT = 30; // ticks before a rider gives up
-export const BALANCE_WEIGHT = 1.6;
+export const BALANCE_WEIGHT = 2.4;
 
 /* ---------------- Helpers ---------------- */
 
@@ -119,13 +172,42 @@ export function manhattan(a: Point, b: Point): number {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
 
-/** L-shaped route between grid intersections. Even vehicles go x-first, odd go y-first. */
-export function routeBetween(from: Point, to: Point, xFirst: boolean): Point[] {
+/** Checks if a single axis-aligned leg enters the closed F1 Strip segment (x = 2, y ∈ (1, 4)). */
+function touchesClosedStrip(a: Point, b: Point): boolean {
+  if (a.x === 2 && b.x === 2 && a.y !== b.y) {
+    const lo = Math.min(a.y, b.y);
+    const hi = Math.max(a.y, b.y);
+    return lo < 4 && hi > 1;
+  }
+  return false;
+}
+
+/** Expands any vertical leg that would drive along the closed Strip segment via Koval (x = 3). */
+function appendSafeLeg(path: Point[], from: Point, to: Point, stripClosed: boolean): void {
+  if (from.x === to.x && from.y === to.y) return;
+  if (stripClosed && touchesClosedStrip(from, to)) {
+    // Detour east onto Koval (x = 3), then rejoin at destination y
+    path.push({ x: 3, y: from.y }, { x: 3, y: to.y }, { x: to.x, y: to.y });
+    return;
+  }
+  path.push({ x: to.x, y: to.y });
+}
+
+/** L-shaped route between grid intersections; detours every leg around closed Strip segments during F1. */
+export function routeBetween(from: Point, to: Point, xFirst: boolean, stripClosed = false): Point[] {
+  if (from.x === to.x && from.y === to.y) return [];
   const corner = xFirst ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
   const path: Point[] = [];
-  if (corner.x !== from.x || corner.y !== from.y) path.push(corner);
-  if (corner.x !== to.x || corner.y !== to.y) path.push({ x: to.x, y: to.y });
-  return path;
+  let cursor = from;
+  if (corner.x !== from.x || corner.y !== from.y) {
+    appendSafeLeg(path, cursor, corner, stripClosed);
+    cursor = corner;
+  }
+  if (to.x !== cursor.x || to.y !== cursor.y) {
+    appendSafeLeg(path, cursor, to, stripClosed);
+  }
+  // Remove any consecutive duplicate waypoints
+  return path.filter((pt, i) => i === 0 || pt.x !== path[i - 1]!.x || pt.y !== path[i - 1]!.y);
 }
 
 function random(state: { rng: number }): number {
@@ -134,12 +216,14 @@ function random(state: { rng: number }): number {
   return value;
 }
 
-function pickHotspot(state: { rng: number }, exclude?: string): Hotspot {
+function pickHotspot(state: { rng: number }, exclude?: string, scenarioId: ScenarioId = "normal"): Hotspot {
+  const spec = SCENARIOS[scenarioId] ?? SCENARIOS.normal;
   const pool = HOTSPOTS.filter((h) => h.name !== exclude);
-  const total = pool.reduce((s, h) => s + h.weight, 0);
+  const weightOf = (h: Hotspot) => (spec.hotspotBoost && h.name === spec.hotspotBoost.name ? h.weight * spec.hotspotBoost.mult : h.weight);
+  const total = pool.reduce((s, h) => s + weightOf(h), 0);
   let r = random(state) * total;
   for (const h of pool) {
-    r -= h.weight;
+    r -= weightOf(h);
     if (r <= 0) return h;
   }
   return pool[pool.length - 1]!;
@@ -192,8 +276,9 @@ function cloneState(s: SimState): SimState {
 }
 
 function addRequest(s: SimState): void {
-  const from = pickHotspot(s);
-  const to = pickHotspot(s, from.name);
+  const sc = s.config.scenario ?? "normal";
+  const from = pickHotspot(s, undefined, sc);
+  const to = pickHotspot(s, from.name, sc);
   s.requests.push({
     id: s.nextRequestId++,
     pickup: { x: from.x, y: from.y },
@@ -210,8 +295,8 @@ function addRequest(s: SimState): void {
 
 /* ---------------- Dispatch ---------------- */
 
-export function chooseVehicle(vehicles: Vehicle[], pickup: Point, strategy: Strategy): Vehicle | null {
-  const idle = vehicles.filter((v) => v.status === "idle" && v.battery > LOW_BATTERY);
+export function chooseVehicle(vehicles: Vehicle[], pickup: Point, strategy: Strategy, minBattery = LOW_BATTERY): Vehicle | null {
+  const idle = vehicles.filter((v) => v.status === "idle" && v.battery > minBattery);
   if (idle.length === 0) return null;
   const minTrips = Math.min(...vehicles.map((v) => v.trips));
   let best: Vehicle | null = null;
@@ -228,14 +313,17 @@ export function chooseVehicle(vehicles: Vehicle[], pickup: Point, strategy: Stra
 }
 
 function dispatch(s: SimState): void {
+  const spec = SCENARIOS[s.config.scenario ?? "normal"] ?? SCENARIOS.normal;
+  const stripClosed = Boolean(spec.stripClosed);
+  const reserve = Math.min(46, Math.round(LOW_BATTERY * spec.batteryMult));
   for (const req of s.requests) {
     if (req.status !== "waiting") continue;
-    const v = chooseVehicle(s.vehicles, req.pickup, s.config.strategy);
+    const v = chooseVehicle(s.vehicles, req.pickup, s.config.strategy, reserve);
     if (!v) break;
     const xFirst = Number(v.id.slice(3)) % 2 === 0;
     v.status = "toPickup";
     v.requestId = req.id;
-    v.path = routeBetween(v.pos, req.pickup, xFirst);
+    v.path = routeBetween(v.pos, req.pickup, xFirst, stripClosed);
     req.status = "assigned";
     req.vehicleId = v.id;
   }
@@ -243,35 +331,47 @@ function dispatch(s: SimState): void {
 
 /* ---------------- Movement ---------------- */
 
-function advance(v: Vehicle): boolean {
+function advance(v: Vehicle, batteryMult = 1): { arrived: boolean; depleted: boolean } {
   let budget = SPEED;
+  const burnRate = BATTERY_PER_UNIT * batteryMult;
   while (budget > 1e-9 && v.path.length > 0) {
+    if (v.battery <= 0) {
+      v.battery = 0;
+      return { arrived: false, depleted: true };
+    }
+    const maxDistOnCharge = v.battery / burnRate;
     const target = v.path[0]!;
     const d = manhattan(v.pos, target);
-    if (d <= budget + 1e-9) {
+    const stepBudget = Math.min(budget, maxDistOnCharge);
+    if (d <= stepBudget + 1e-9) {
       v.pos = { x: target.x, y: target.y };
       v.path.shift();
       budget -= d;
       v.distance += d;
-      v.battery = Math.max(0, v.battery - d * BATTERY_PER_UNIT);
+      v.battery = Math.max(0, v.battery - d * burnRate);
     } else {
       const dx = Math.sign(target.x - v.pos.x);
       const dy = Math.sign(target.y - v.pos.y);
-      v.pos = { x: round(v.pos.x + dx * budget), y: round(v.pos.y + dy * budget) };
-      v.distance += budget;
-      v.battery = Math.max(0, v.battery - budget * BATTERY_PER_UNIT);
+      v.pos = { x: round(v.pos.x + dx * stepBudget), y: round(v.pos.y + dy * stepBudget) };
+      v.distance += stepBudget;
+      v.battery = Math.max(0, v.battery - stepBudget * burnRate);
       budget = 0;
+      if (v.battery <= 1e-6) {
+        v.battery = 0;
+        v.distance = round(v.distance);
+        return { arrived: false, depleted: true };
+      }
     }
   }
   v.battery = round(v.battery);
   v.distance = round(v.distance);
-  return v.path.length === 0;
+  return { arrived: v.path.length === 0, depleted: v.battery <= 0 && v.path.length > 0 };
 }
 
-function sendToDepotIfLow(v: Vehicle): void {
-  if (v.battery <= LOW_BATTERY) {
+function sendToDepotIfLow(v: Vehicle, stripClosed = false, reserve = LOW_BATTERY): void {
+  if (v.battery <= reserve) {
     v.status = "toDepot";
-    v.path = routeBetween(v.pos, DEPOT, true);
+    v.path = routeBetween(v.pos, DEPOT, true, stripClosed);
     if (v.path.length === 0) v.status = "charging";
   }
 }
@@ -285,10 +385,11 @@ export interface StepOptions {
 
 export function step(prev: SimState, options: StepOptions = {}): SimState {
   const s = cloneState(prev);
+  const spec = SCENARIOS[s.config.scenario ?? "normal"] ?? SCENARIOS.normal;
   s.tick++;
 
   // 1. Demand.
-  const demand = Math.max(0, s.config.demand);
+  const demand = Math.max(0, s.config.demand * spec.demandMult);
   let budget = demand;
   while (budget > 0) {
     if (random(s) < Math.min(1, budget)) addRequest(s);
@@ -308,15 +409,33 @@ export function step(prev: SimState, options: StepOptions = {}): SimState {
   dispatch(s);
 
   // 4. Move + lifecycle.
+  const reserve = Math.min(46, Math.round(LOW_BATTERY * spec.batteryMult));
+  const stripClosed = Boolean(spec.stripClosed);
   for (const v of s.vehicles) {
     if (v.status === "charging") {
       v.battery = Math.min(100, round(v.battery + CHARGE_RATE));
       if (v.battery >= CHARGED) v.status = "idle";
       continue;
     }
-    if (v.status === "idle") continue;
+    if (v.status === "idle") {
+      if (spec.batteryMult > 1) sendToDepotIfLow(v, stripClosed, reserve);
+      continue;
+    }
     if (v.status === "toPickup" || v.status === "onTrip") v.busyTicks++;
-    const arrived = advance(v);
+    const { arrived, depleted } = advance(v, spec.batteryMult);
+    if (depleted) {
+      // Vehicle ran out of charge mid-route: never move on 0%, recover to depot charger and cancel active ride.
+      const strandedReq = s.requests.find((r) => r.id === v.requestId);
+      if (strandedReq && (strandedReq.status === "assigned" || strandedReq.status === "riding")) {
+        strandedReq.status = "cancelled";
+        s.stats.cancelled++;
+      }
+      v.requestId = null;
+      v.pos = { x: DEPOT.x, y: DEPOT.y };
+      v.path = [];
+      v.status = "charging";
+      continue;
+    }
     if (!arrived) continue;
     const req = s.requests.find((r) => r.id === v.requestId);
     if (v.status === "toPickup" && req) {
@@ -325,7 +444,7 @@ export function step(prev: SimState, options: StepOptions = {}): SimState {
       s.stats.pickedUp++;
       s.stats.totalWait += s.tick - req.createdAt;
       v.status = "onTrip";
-      v.path = routeBetween(v.pos, req.dropoff, Number(v.id.slice(3)) % 2 === 1);
+      v.path = routeBetween(v.pos, req.dropoff, Number(v.id.slice(3)) % 2 === 1, stripClosed);
       if (v.path.length === 0) v.path = [];
     } else if (v.status === "onTrip" && req) {
       req.status = "done";
@@ -333,7 +452,7 @@ export function step(prev: SimState, options: StepOptions = {}): SimState {
       v.trips++;
       v.requestId = null;
       v.status = "idle";
-      sendToDepotIfLow(v);
+      sendToDepotIfLow(v, stripClosed, reserve);
     } else if (v.status === "toDepot") {
       v.status = "charging";
     }

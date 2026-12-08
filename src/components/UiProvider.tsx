@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { rickroll } from "../lib/rickrollSynth";
 import { readRaw, writeRaw } from "../lib/storage";
 
 export type Theme = "light" | "dark";
@@ -22,6 +23,13 @@ interface UiState {
   setVoiceOpen: (open: boolean) => void;
   contactOpen: boolean;
   setContactOpen: (open: boolean) => void;
+  /** Active artifact slug in the Claude-style split-screen chat drawer */
+  chatArtifact: string | null;
+  setChatArtifact: (slug: string | null) => void;
+  /** Background voice-mode easter egg synth */
+  musicPlaying: boolean;
+  toggleMusic: () => void;
+  stopMusic: () => void;
   toasts: Toast[];
   toast: (message: string, action?: Toast["action"]) => void;
   dismissToast: (id: number) => void;
@@ -44,6 +52,8 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+  const [chatArtifact, setChatArtifact] = useState<string | null>(null);
+  const [musicPlaying, setMusicPlaying] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
 
@@ -63,6 +73,14 @@ export function UiProvider({ children }: { children: ReactNode }) {
       return () => mql?.removeEventListener("change", onChange);
     }
     return undefined;
+  }, []);
+
+  useEffect(() => {
+    const unsub = rickroll.subscribe(setMusicPlaying);
+    return () => {
+      unsub();
+      rickroll.stop();
+    };
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -89,6 +107,14 @@ export function UiProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const toggleMusic = useCallback(() => {
+    rickroll.toggle();
+  }, []);
+
+  const stopMusic = useCallback(() => {
+    rickroll.stop();
+  }, []);
+
   const dismissToast = useCallback((id: number) => setToasts((ts) => ts.filter((t) => t.id !== id)), []);
   const toast = useCallback(
     (message: string, action?: Toast["action"]) => {
@@ -113,11 +139,32 @@ export function UiProvider({ children }: { children: ReactNode }) {
       setVoiceOpen,
       contactOpen,
       setContactOpen,
+      chatArtifact,
+      setChatArtifact,
+      musicPlaying,
+      toggleMusic,
+      stopMusic,
       toasts,
       toast,
       dismissToast,
     }),
-    [theme, toggleTheme, sidebarCollapsed, toggleSidebar, drawerOpen, paletteOpen, voiceOpen, contactOpen, toasts, toast, dismissToast],
+    [
+      theme,
+      toggleTheme,
+      sidebarCollapsed,
+      toggleSidebar,
+      drawerOpen,
+      paletteOpen,
+      voiceOpen,
+      contactOpen,
+      chatArtifact,
+      musicPlaying,
+      toggleMusic,
+      stopMusic,
+      toasts,
+      toast,
+      dismissToast,
+    ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

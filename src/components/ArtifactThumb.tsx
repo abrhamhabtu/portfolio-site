@@ -52,6 +52,32 @@ export function ArtifactThumb({ slug }: { slug: string }) {
           <rect x="58" y="10" width="40" height="14" rx="4" className="thumb__panel" />
         </svg>
       );
+    case "agent-office-floor":
+      return (
+        <svg viewBox="0 0 160 100" className="thumb">
+          <rect x="14" y="14" width="58" height="32" rx="6" className="thumb__panel" />
+          <rect x="88" y="14" width="58" height="32" rx="6" className="thumb__panel" />
+          <rect x="14" y="54" width="58" height="32" rx="6" className="thumb__panel" />
+          <rect x="88" y="54" width="58" height="32" rx="6" className="thumb__panel thumb__panel--soft" />
+          <circle cx="28" cy="30" r="6" className="thumb__ping" />
+          <circle cx="102" cy="30" r="6" className="thumb__stamp" />
+          <rect x="40" y="26" width="24" height="5" rx="2" className="thumb__bar" />
+          <rect x="114" y="26" width="24" height="5" rx="2" className="thumb__bar" />
+          <rect x="24" y="67" width="38" height="5" rx="2" className="thumb__line" />
+        </svg>
+      );
+    case "relay-flow-builder":
+      return (
+        <svg viewBox="0 0 160 100" className="thumb">
+          <rect x="44" y="10" width="72" height="18" rx="5" className="thumb__panel" />
+          <line x1="80" y1="28" x2="80" y2="41" className="thumb__route" />
+          <rect x="36" y="41" width="88" height="18" rx="5" className="thumb__panel" />
+          <line x1="80" y1="59" x2="80" y2="72" className="thumb__route thumb__route--2" />
+          <rect x="44" y="72" width="72" height="18" rx="5" className="thumb__panel" />
+          <circle cx="56" cy="19" r="3" className="thumb__ping" />
+          <circle cx="48" cy="50" r="3" className="thumb__stamp" />
+        </svg>
+      );
     default:
       return (
         <svg viewBox="0 0 160 100" className="thumb">
