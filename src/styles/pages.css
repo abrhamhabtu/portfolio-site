@@ -21,10 +21,47 @@
     margin: 0;
     font-family: var(--font-display);
     font-weight: 420;
-    font-size: clamp(36px, 5vw, 54px);
+    font-size: clamp(32px, 4.7vw, 52px);
     letter-spacing: -0.03em;
-    line-height: 1.05;
+    line-height: 1.08;
+    min-height: 1.08em;
     color: var(--ink);
+    text-wrap: balance;
+  }
+  .greeting__cycle {
+    display: inline-flex;
+    align-items: baseline;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    color: inherit;
+    text-align: left;
+    border-radius: 10px;
+    transition: opacity 0.18s ease;
+  }
+  .greeting__cycle:hover {
+    opacity: 0.86;
+  }
+  .greeting__text {
+    display: inline-block;
+    animation: greetingSwap 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes greetingSwap {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .greeting__text {
+      animation: none;
+    }
   }
   .hero__intro {
     margin: 8px 0 94px;

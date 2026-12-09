@@ -1,18 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useReducedMotion } from "../hooks/useMediaQuery";
 import { cx } from "../lib/cx";
-import { Starburst } from "./Starburst";
 
-export type AgenticBrand = "claude-code" | "chatgpt" | "antigravity" | "grok" | "starburst";
+export type AgenticBrand = "claude-code" | "antigravity" | "chatgpt" | "grok";
 
 interface BrandSpec {
   id: AgenticBrand;
   label: string;
   tagline: string;
   accent: string;
-  path?: string;
+  path: string;
   viewBox?: string;
   fillRule?: "evenodd";
+  colorful?: "antigravity";
 }
 
 export const AGENTIC_BRANDS: BrandSpec[] = [
@@ -26,10 +26,11 @@ export const AGENTIC_BRANDS: BrandSpec[] = [
   },
   {
     id: "antigravity",
-    label: "Antigravity",
+    label: "Google Antigravity",
     tagline: "Multi-agent orchestration",
-    accent: "#5b6ee1",
-    // Antigravity desktop app loading overlay. Crop the original viewBox to the mark.
+    accent: "#4285f4",
+    colorful: "antigravity",
+    // Antigravity desktop app official arch path + 4-color Google mesh gradient from icon.icns
     viewBox: "21 21 138 138",
     path: "M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z",
   },
@@ -51,11 +52,52 @@ export const AGENTIC_BRANDS: BrandSpec[] = [
     fillRule: "evenodd",
     path: "M877.52 512C877.52 562.87 866.77 613.61 846.16 660.12C826.76 703.89 798.71 743.71 764.04 776.72C731.54 807.67 693.34 832.52 651.88 849.69C613.18 865.72 571.76 875.02 529.94 877.08C491.1 878.98 451.99 874.65 414.51 864.28C379.92 854.7 346.77 840.01 316.45 820.81C210.86 753.94 146.48 636.98 146.48 512C146.48 461.13 157.23 410.39 177.84 363.88C228.49 249.62 334.74 168.78 458.37 150.44C493.87 145.17 530.13 145.17 565.63 150.44C604.1 156.15 641.61 168.03 676.34 185.51C713.75 204.34 747.85 229.63 776.72 259.96C807.67 292.46 832.52 330.66 849.69 372.12C868.01 416.35 877.52 464.13 877.52 512ZM618.78 413.62C622.26 419.57 624.72 425.89 625.59 432.76C628.8 458.03 610.71 480.74 585.27 482.93C579.86 483.4 574.37 482.9 569.12 481.51C558.45 478.68 548.91 472.16 542.34 463.3C539.31 459.21 536.81 454.69 534.11 450.4C521.91 431.03 509.22 411.98 495.99 393.31C491.9 387.52 487.75 381.77 483.54 376.06C480.5 371.92 477.17 367.91 474.89 363.27C469.33 352 469.63 338.64 475.74 327.65C489.32 303.22 523.78 298.01 546.24 312.82C552.98 317.27 557.59 323.4 562.3 329.8C565.98 334.79 569.61 339.81 573.2 344.86C583.76 359.7 593.97 374.78 603.87 390.06C608.92 397.85 614.1 405.61 618.78 413.62ZM778.52 347.13C781.42 353.02 783.73 359.15 784.85 365.64C787.33 379.91 783.31 398.02 765.89 398.92C762.92 399.07 759.94 398.66 757.07 397.89C752.65 396.69 748.49 394.64 744.66 392.13C735.75 386.3 728.47 378 723.13 368.83C721.05 365.24 719.26 361.48 717.3 357.82C714.26 352.12 711.09 346.49 707.81 340.92C693.92 317.42 677.74 295.78 660 275.08C652.33 266.13 641.34 248.89 650.85 237.55C654.84 232.79 661.33 231.24 667.29 231.23C679.7 231.22 691.98 236.78 702.06 243.63C714.35 252 723.71 263.92 732.82 275.5C750.27 297.68 766.05 321.77 778.52 347.13Z",
   },
-  { id: "starburst", label: "Abrham · Autonomy", tagline: "Human in the loop", accent: "var(--accent)" },
 ];
 
-function Glyph({ brand, size }: { brand: BrandSpec; size: number }) {
-  if (!brand.path) return <Starburst size={size} />;
+function Glyph({ brand, size, uid }: { brand: BrandSpec; size: number; uid: string }) {
+  if (brand.colorful === "antigravity") {
+    const clipId = `${uid}-ag-clip`;
+    const redId = `${uid}-ag-red`;
+    const yellowId = `${uid}-ag-yellow`;
+    const greenId = `${uid}-ag-green`;
+    const blueId = `${uid}-ag-blue`;
+    return (
+      <svg width={size} height={size} viewBox={brand.viewBox ?? "21 21 138 138"} aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id={clipId}>
+            <path d={brand.path} />
+          </clipPath>
+          <radialGradient id={redId} cx="64%" cy="22%" r="48%" fx="66%" fy="18%">
+            <stop offset="0%" stopColor="#ff4f28" />
+            <stop offset="48%" stopColor="#ea4335" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="#ea4335" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={yellowId} cx="46%" cy="15%" r="36%" fx="45%" fy="14%">
+            <stop offset="0%" stopColor="#fbbc05" />
+            <stop offset="52%" stopColor="#f7a81b" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#fbbc05" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={greenId} cx="32%" cy="38%" r="36%" fx="30%" fy="36%">
+            <stop offset="0%" stopColor="#34b864" />
+            <stop offset="56%" stopColor="#46b974" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#34a853" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={blueId} cx="50%" cy="66%" r="54%">
+            <stop offset="0%" stopColor="#2f80ff" stopOpacity="0.95" />
+            <stop offset="62%" stopColor="#4285f4" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#4285f4" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g clipPath={`url(#${clipId})`}>
+          <rect x="21" y="21" width="138" height="138" fill="#3585ff" />
+          <rect x="21" y="21" width="138" height="138" fill={`url(#${greenId})`} />
+          <rect x="21" y="21" width="138" height="138" fill={`url(#${redId})`} />
+          <rect x="21" y="21" width="138" height="138" fill={`url(#${yellowId})`} />
+          <rect x="21" y="21" width="138" height="138" fill={`url(#${blueId})`} />
+        </g>
+      </svg>
+    );
+  }
 
   return (
     <svg width={size} height={size} viewBox={brand.viewBox ?? "0 0 24 24"} fill="currentColor" aria-hidden="true" focusable="false">
@@ -71,6 +113,7 @@ export interface AgenticMarkProps {
 }
 
 export function AgenticMark({ size = 44, className, showBadge = false }: AgenticMarkProps) {
+  const uid = useId();
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
@@ -112,7 +155,7 @@ export function AgenticMark({ size = 44, className, showBadge = false }: Agentic
             style={{ color: brand.accent }}
             aria-hidden="true"
           >
-            <Glyph brand={brand} size={size} />
+            <Glyph brand={brand} size={size} uid={uid} />
           </span>
         ))}
       </button>

@@ -54,37 +54,37 @@ export default function About() {
         </p>
 
         <p>
-          I’m Abrham — a fleet operations leader and software engineer based in Las Vegas. For the past several years
-          I’ve been on the operational side of mobility: dispatching luxury vehicles across the Strip, running a
-          party-bus and limousine fleet with 10+ drivers, conducting pre-shift safety inspections, and writing the shift
-          reports that keep a real-world fleet moving.
+          I’m Abrham, a fleet operations leader and software engineer based in Las Vegas. For the last few years I’ve
+          been right in the middle of real-world fleet ops: dispatching luxury vehicles on the Strip, leading a team of
+          10+ drivers across party buses and limos, running pre-shift inspections, and keeping vehicles ready through
+          long 8 to 10 hour shifts.
         </p>
 
         <p>
-          Before Las Vegas fleet management, I spent two years on the line at Tesla’s Gigafactory in Reno, advancing
-          from Production Associate to Lead Production Associate inside my first year. Between running shifts and
-          completing thousands of rideshare trips across Las Vegas (with a 4.99★ rating), I worked closely with
-          scheduling, vehicle readiness, live GPS routing, and safety compliance every day — and wanted to build
-          software for the operations work I had been doing by hand.
+          Before that, I spent two years on the production floor at Tesla’s Gigafactory in Reno, moving up from
+          Production Associate to Lead within my first year. Between managing fleets and putting thousands of miles on
+          Las Vegas streets, you learn how traffic actually moves here. Strip closures, airport waves, late-night
+          bottlenecks, and sudden route changes teach you things you only see from the ground. After enough shifts
+          handling dispatch, readiness, and GPS routing by hand, I wanted to build the software for it myself.
         </p>
 
         <p>
-          So I went back to school to learn how to build the tools myself. I earned my B.S. in Software Engineering at
-          Western Governors University in 2025 and am now completing my M.S. in AI Software Engineering (expected 2027),
-          alongside certifications in AWS Cloud Practitioner, ITIL v4, and a CDL Class B with passenger endorsement. Along
-          the way I’ve shipped a Manifest V3 Chrome extension for decoding Tesla VINs and surfacing HW4 inventory, an
-          AI-powered trading journal (TradePilot) built during the world’s largest AI hackathon, and a native Android
-          trip planner (VacayMate).
+          So I went back to school and started shipping. I finished my B.S. in Software Engineering at Western
+          Governors University in 2025 and I’m now working through my M.S. in AI Software Engineering (expected 2027),
+          along with my AWS Cloud Practitioner, ITIL v4, and a CDL Class B with passenger endorsement. Outside of work,
+          I build tools for problems I actually care about: a Chrome extension that decodes Tesla VINs to spot HW4
+          builds, an AI trading journal called TradePilot, a native Android trip planner called VacayMate, and live
+          fleet and agent workflows you can test right here on this site.
         </p>
 
         <p>
-          Now I’m aiming for the intersection where those two halves belong together: autonomous vehicle operations,
-          fleet management, and fleet software — Tesla first, and open to Waymo, Zoox, and any team putting real
-          autonomous vehicles on public roads.
+          Now I want to bring both sides together on a team putting autonomous vehicles on real roads. Tesla is top of
+          my list, and I’m just as excited about Waymo, Zoox, or any crew solving AV fleet operations and the software
+          behind it.
         </p>
 
         <p>
-          If you want the fast version, ask the{" "}
+          If you want the quick version, ask the{" "}
           <button
             type="button"
             className="inlinelink"
@@ -92,15 +92,15 @@ export default function About() {
           >
             portfolio guide
           </button>
-          , test-drive the{" "}
+          , try out the{" "}
           <Link to="/artifacts/vegas-fleet-dispatch" className="inlinelink">
             Las Vegas dispatch simulator
           </Link>
-          , or reach out directly. I’d love to hear what your team is building.
+          , or just reach out directly. Always down to talk about what you’re building.
         </p>
 
         <div className="about__sign" aria-label="Signed, Abrham">
-          — Abrham
+          Abrham
         </div>
 
         <div className="btnrow">
@@ -123,8 +123,8 @@ export default function About() {
           Interface concept inspired by{" "}
           <a href="https://eliottbaylot.com/" target="_blank" rel="noopener noreferrer" className="inlinelink">
             Eliott Baylot <ArrowUpRight size={12} aria-hidden="true" />
-          </a>{" "}
-          — rebuilt from scratch in React, TypeScript, and static prerendering for Abrham’s fleet &amp; autonomy work.
+          </a>
+          . Rebuilt from scratch in React, TypeScript, and static prerendering for Abrham’s fleet &amp; autonomy work.
         </footer>
       </div>
     </article>

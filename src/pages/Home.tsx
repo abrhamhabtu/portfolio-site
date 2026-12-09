@@ -1,5 +1,5 @@
 import { ArrowUpRight, Bot, Car, FolderOpen, Mail, User } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useChats } from "../chat/store";
 import { AgenticMark } from "../components/AgenticMark";
@@ -7,6 +7,7 @@ import { Composer, type ComposerHandle } from "../components/Composer";
 import { Portrait } from "../components/Portrait";
 import { useUi } from "../components/UiProvider";
 import { PROFILE } from "../data/profile";
+import { useReducedMotion } from "../hooks/useMediaQuery";
 import { useModKey } from "../hooks/useModKey";
 import { cx } from "../lib/cx";
 import { greetingFor } from "../lib/time";
@@ -17,7 +18,10 @@ export default function Home() {
   const navigate = useNavigate();
   const location = useLocation();
   const composer = useRef<ComposerHandle>(null);
+  const reduced = useReducedMotion();
   const [greeting, setGreeting] = useState<string | null>(null);
+  const [headlineIndex, setHeadlineIndex] = useState(0);
+  const [headlinePaused, setHeadlinePaused] = useState(false);
   const [stageActive, setStageActive] = useState(false);
   const [typing, setTyping] = useState(false);
   const [shiftX, setShiftX] = useState(0);
@@ -34,13 +38,55 @@ export default function Home() {
   const ask = (q: string) => navigate(`/chats/${createThread(q)}`);
   const recruiterCompany = context.mode === "recruiter" ? context.company : null;
 
+  const headlines = useMemo(
+    () => [
+      greeting ?? "Hello",
+      recruiterCompany ? `Built for ${recruiterCompany}` : "Built for autonomy",
+      "Gigafactory to code",
+      "Vegas fleets, automated",
+      "Ships with AI agents",
+      "Dispatch meets code",
+      "Ready for robotaxis",
+    ],
+    [greeting, recruiterCompany],
+  );
+
+  useEffect(() => {
+    if (reduced || headlinePaused || !greeting) return;
+    const timer = window.setTimeout(() => {
+      setHeadlineIndex((i) => (i + 1) % headlines.length);
+    }, 4200);
+    return () => window.clearTimeout(timer);
+  }, [headlineIndex, headlines.length, reduced, headlinePaused, greeting]);
+
+  const activeHeadline = headlines[reduced ? 0 : headlineIndex % headlines.length] ?? "Hello";
+  const cycleHeadline = () => setHeadlineIndex((i) => (i + 1) % headlines.length);
+
   return (
     <div className="page page--home">
       <section className="hero" aria-labelledby="hero-greeting">
         <div className="hero__head">
           <AgenticMark size={44} className="hero__mark" />
-          <h1 id="hero-greeting" className={cx("greeting", greeting && "is-timed")}>
-            {greeting ?? "Hello"}
+          <h1
+            id="hero-greeting"
+            className={cx("greeting", greeting && "is-timed")}
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "touch") setHeadlinePaused(true);
+            }}
+            onPointerLeave={() => setHeadlinePaused(false)}
+          >
+            <button
+              type="button"
+              className="greeting__cycle"
+              onClick={cycleHeadline}
+              onFocus={() => setHeadlinePaused(true)}
+              onBlur={() => setHeadlinePaused(false)}
+              title="Click to cycle headline"
+            >
+              <span key={activeHeadline} className="greeting__text">
+                {activeHeadline}
+              </span>
+            </button>
             <span className="sr-only">, I’m {PROFILE.name}</span>
           </h1>
         </div>
